@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evelyn's Fun Quiz</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#302052;background:#f5edff}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}.card{width:min(100%,640px);background:white;border-radius:24px;padding:clamp(20px,5vw,38px);box-shadow:0 12px 35px #5b348329}h1{color:#7135c6;margin:0 0 10px;font-size:clamp(26px,5vw,38px)}h2{font-size:clamp(21px,4vw,28px)}.badge{display:inline-block;background:#f1dcff;border-radius:30px;padding:7px 14px;color:#6330a9;font-weight:700}.progress{height:12px;border-radius:20px;background:#eee5f8;overflow:hidden;margin:20px 0}.bar{height:100%;background:#a35bea;transition:width .2s}.answers{display:grid;gap:12px}.answer,button.primary{border:2px solid #dac4f2;border-radius:14px;padding:15px 18px;font:inherit;font-weight:650;cursor:pointer;text-align:left;background:#faf6ff;color:#342052}.answer:hover:not(:disabled),.answer:focus-visible{border-color:#8b47d1;background:#f0e0ff}.answer:disabled{cursor:default}.answer.correct{background:#d8f8e2;border-color:#2b9957}.answer.wrong{background:#ffe0e4;border-color:#d34d69}.primary{display:inline-block!important;background:#763cc9!important;color:white!important;text-align:center!important;border:0!important;margin-top:18px}.primary:disabled{opacity:.5;cursor:default}#feedback{min-height:30px;font-weight:700;margin-top:14px}.small{color:#655779}.hide{display:none}footer{margin-top:24px;font-size:13px;color:#75658a;text-align:center}
+</style>
+</head>
+<body><main class="card">
+<div class="badge">🐾 Evelyn's Fun Game Company</div>
+<h1>💜 Evelyn's Fun Quiz!</h1>
+<section id="intro"><p>Welcome, animal explorers! 🦁 Can you answer 10 fun animal questions?</p><p class="small">For Grade 2 learners • Pick one answer for each question.</p><button class="primary" id="start">Let's Play! 🚀</button></section>
+<section id="game" class="hide" aria-live="polite"><div id="counter" class="small"></div><div class="progress"><div id="bar" class="bar"></div></div><h2 id="question"></h2><div id="answers" class="answers"></div><div id="feedback" aria-live="polite"></div><button id="next" class="primary hide">Next Question ➜</button></section>
+<section id="end" class="hide" aria-live="polite"><h2 id="result"></h2><p id="message"></p><button id="again" class="primary">Play Again 🔁</button></section>
+<footer>Made with 💜 for curious kids</footer>
+</main>
+<script>
+const questions=[
+{q:'Which animal is the largest animal on Earth?',a:['Elephant','Blue whale','Giraffe'],c:1,why:'The blue whale is bigger than any land animal!'},
+{q:'What do caterpillars turn into?',a:['Butterflies or moths','Frogs','Bees'],c:0,why:'Caterpillars change through metamorphosis.'},
+{q:'Which animal carries its baby in a pouch?',a:['Penguin','Kangaroo','Tiger'],c:1,why:'A baby kangaroo is called a joey.'},
+{q:'What do bees collect from flowers?',a:['Sand','Nectar','Pebbles'],c:1,why:'Bees use nectar to make honey.'},
+{q:'Which bird cannot fly?',a:['Eagle','Sparrow','Penguin'],c:2,why:'Penguins are excellent swimmers instead!'},
+{q:'How many legs does a spider have?',a:['Six','Eight','Ten'],c:1,why:'Spiders have eight legs.'},
+{q:'Which animal is known for changing its color?',a:['Chameleon','Zebra','Horse'],c:0,why:'Chameleons can change color for several reasons.'},
+{q:'What is a group of lions called?',a:['School','Pride','Flock'],c:1,why:'A group of lions is a pride.'},
+{q:'Which animal uses echolocation to find its way?',a:['Bat','Turtle','Rabbit'],c:0,why:'Many bats use echoes to navigate.'},
+{q:'What do pandas mainly eat?',a:['Fish','Bamboo','Grasshoppers'],c:1,why:'Giant pandas eat mostly bamboo.'}
+];
+let index=0,score=0,answered=false;
+const el=id=>document.getElementById(id);
+function show(id){['intro','game','end'].forEach(x=>el(x).classList.toggle('hide',x!==id));}
+function start(){index=0;score=0;show('game');render();}
+function render(){answered=false;const item=questions[index];el('counter').textContent=`Question ${index+1} of ${questions.length} • Score: ${score}`;el('bar').style.width=`${index/questions.length*100}%`;el('question').textContent=item.q;el('feedback').textContent='';el('next').classList.add('hide');el('answers').replaceChildren();item.a.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=text;b.addEventListener('click',()=>choose(i));el('answers').append(b);});}
+function choose(choice){if(answered)return;answered=true;const item=questions[index];if(choice===item.c)score++;[...el('answers').children].forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add('correct');else if(i===choice)b.classList.add('wrong');});el('feedback').textContent=(choice===item.c?'✅ Correct! ':'💡 Good try! ')+item.why;el('next').textContent=index===questions.length-1?'See My Score 🎉':'Next Question ➜';el('next').classList.remove('hide');}
+function next(){index++;if(index<questions.length){render();return;}show('end');el('result').textContent=`🎉 You scored ${score} out of ${questions.length}!`;el('message').textContent=score===10?'Amazing! You are an animal expert! 🏆':score>=7?'Great job, animal explorer! 🌟':'Nice effort! Keep learning and try again! 🐾';}
+el('start').addEventListener('click',start);el('next').addEventListener('click',next);el('again').addEventListener('click',start);
+</script></body></html>
